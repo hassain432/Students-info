@@ -2,32 +2,106 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Student Profile</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Profile Entry</title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
     body {
       font-family: 'Arial', sans-serif;
       background: linear-gradient(to right, #6a11cb, #2575fc);
       margin: 0;
-      padding: 0;
+      padding: 20px;
+      min-height: 100vh;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
       align-items: center;
-      height: 100vh;
+      color: #fff;
     }
 
+    h1 {
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    form {
+      background: #fff;
+      color: #333;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      width: 350px;
+      margin-bottom: 30px;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="email"],
+    input[type="tel"] {
+      width: 100%;
+      padding: 8px;
+      margin-top: 6px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="email"]:focus,
+    input[type="tel"]:focus {
+      outline: none;
+      border-color: #6a11cb;
+      box-shadow: 0 0 5px #6a11cb;
+    }
+
+    .skills-input {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #666;
+    }
+
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 10px;
+      background: #6a11cb;
+      color: #fff;
+      border: none;
+      font-weight: bold;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: #4a0ea9;
+    }
+
+    .error {
+      margin-top: 10px;
+      color: red;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    /* Profile card styling */
     .profile-card {
       background: #fff;
+      color: #333;
       width: 350px;
       padding: 25px;
       border-radius: 15px;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
       text-align: center;
       transition: transform 0.3s ease;
+      display: none; /* Hidden until form submission */
     }
 
     .profile-card:hover {
@@ -45,12 +119,10 @@
 
     h2 {
       margin: 10px 0 5px;
-      color: #333;
     }
 
     p {
       margin: 6px 0;
-      color: #555;
       font-size: 14px;
     }
 
@@ -63,6 +135,7 @@
     ul {
       list-style-type: none;
       padding: 0;
+      margin-top: 10px;
     }
 
     li {
@@ -72,6 +145,7 @@
       border-radius: 5px;
       font-size: 14px;
       transition: background 0.3s ease;
+      color: #333;
     }
 
     li:hover {
@@ -81,46 +155,113 @@
 </head>
 <body>
 
-  <div class="profile-card">
+  <h1>Enter Student Profile Details</h1>
+
+  <form id="studentForm" novalidate>
+    <label for="name">Full Name *</label>
+    <input type="text" id="name" placeholder="John Doe" required />
+
+    <label for="roll">Roll No *</label>
+    <input type="text" id="roll" placeholder="CSE12345" required />
+
+    <label for="course">Course *</label>
+    <input type="text" id="course" placeholder="Computer Science" required />
+
+    <label for="year">Year *</label>
+    <input type="text" id="year" placeholder="3rd Year" required />
+
+    <label for="email">Email *</label>
+    <input type="email" id="email" placeholder="john@example.com" required />
+
+    <label for="phone">Phone *</label>
+    <input type="tel" id="phone" placeholder="+91-9876543210" required />
+
+    <label for="skills">Skills * (comma separated)</label>
+    <input type="text" id="skills" placeholder="Python, JavaScript, HTML" required />
+
+    <button type="submit">Show Profile</button>
+    <div id="errorMsg" class="error"></div>
+  </form>
+
+  <div class="profile-card" id="profileCard">
     <img src="https://via.placeholder.com/100" alt="Profile Picture" class="profile-pic" />
-    <h2 id="name"></h2>
-    <p><strong>Roll No:</strong> <span id="roll"></span></p>
-    <p><strong>Course:</strong> <span id="course"></span></p>
-    <p><strong>Year:</strong> <span id="year"></span></p>
-    <p><strong>Email:</strong> <span id="email"></span></p>
-    <p><strong>Phone:</strong> <span id="phone"></span></p>
+    <h2 id="profileName"></h2>
+    <p><strong>Roll No:</strong> <span id="profileRoll"></span></p>
+    <p><strong>Course:</strong> <span id="profileCourse"></span></p>
+    <p><strong>Year:</strong> <span id="profileYear"></span></p>
+    <p><strong>Email:</strong> <span id="profileEmail"></span></p>
+    <p><strong>Phone:</strong> <span id="profilePhone"></span></p>
     <h3>Skills</h3>
-    <ul id="skills"></ul>
+    <ul id="profileSkills"></ul>
   </div>
 
   <script>
-    // Student Data Object
-    const student = {
-      name: "John Doe",
-      roll_no: "CSE12345",
-      course: "B.Tech - Computer Science",
-      year: "3rd Year",
-      email: "john.doe@example.com",
-      phone: "+91-9876543210",
-      skills: ["Python", "JavaScript", "HTML", "CSS", "React"]
-    };
+    const form = document.getElementById('studentForm');
+    const errorMsg = document.getElementById('errorMsg');
+    const profileCard = document.getElementById('profileCard');
 
-    // Populate Profile Info
-    document.getElementById("name").textContent = student.name;
-    document.getElementById("roll").textContent = student.roll_no;
-    document.getElementById("course").textContent = student.course;
-    document.getElementById("year").textContent = student.year;
-    document.getElementById("email").textContent = student.email;
-    document.getElementById("phone").textContent = student.phone;
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
 
-    // Populate Skills List
-    const skillsList = document.getElementById("skills");
-    student.skills.forEach(skill => {
-      const li = document.createElement("li");
-      li.textContent = skill;
-      skillsList.appendChild(li);
+      errorMsg.textContent = '';
+
+      // Get form values
+      const name = document.getElementById('name').value.trim();
+      const roll = document.getElementById('roll').value.trim();
+      const course = document.getElementById('course').value.trim();
+      const year = document.getElementById('year').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const skillsInput = document.getElementById('skills').value.trim();
+
+      // Simple validation
+      if (!name || !roll || !course || !year || !email || !phone || !skillsInput) {
+        errorMsg.textContent = 'Please fill in all the required fields.';
+        profileCard.style.display = 'none';
+        return;
+      }
+
+      // Email regex basic check
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailPattern.test(email)) {
+        errorMsg.textContent = 'Please enter a valid email address.';
+        profileCard.style.display = 'none';
+        return;
+      }
+
+      // Phone basic check (digits and symbols allowed)
+      const phonePattern = /^[\d+\-\s()]+$/;
+      if (!phonePattern.test(phone)) {
+        errorMsg.textContent = 'Please enter a valid phone number.';
+        profileCard.style.display = 'none';
+        return;
+      }
+
+      // Process skills into array
+      const skills = skillsInput.split(',').map(s => s.trim()).filter(Boolean);
+
+      // Populate profile card
+      document.getElementById('profileName').textContent = name;
+      document.getElementById('profileRoll').textContent = roll;
+      document.getElementById('profileCourse').textContent = course;
+      document.getElementById('profileYear').textContent = year;
+      document.getElementById('profileEmail').textContent = email;
+      document.getElementById('profilePhone').textContent = phone;
+
+      const skillsList = document.getElementById('profileSkills');
+      skillsList.innerHTML = ''; // Clear previous
+
+      skills.forEach(skill => {
+        const li = document.createElement('li');
+        li.textContent = skill;
+        skillsList.appendChild(li);
+      });
+
+      profileCard.style.display = 'block';
+      errorMsg.textContent = '';
     });
   </script>
 
 </body>
 </html>
+
